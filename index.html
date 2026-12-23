@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل دورة التسمين — القاهرة الجديدة</title>
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --bg: #f3f6f5; --card: #ffffff; --primary: #0f766e; --primary-dark: #115e59;
+      --soft: #e6f4f1; --text: #1e293b; --muted: #64748b; --border: #cbd5e1;
+      --ok: #15803d; --warn: #b45309; --err: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 56px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 12px 14px; position: sticky; top: 0; z-index: 30;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 1rem; }
+    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .badge { font-size: 0.75rem; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.18); white-space: nowrap; }
+    .container { max-width: 1080px; margin: 12px auto; padding: 0 10px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.85rem; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--primary-dark); }
+    .sub { font-size: 0.82rem; color: var(--muted); margin: 0 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.83rem; font-weight: 700; }
+    input, select, textarea {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.9rem; background: #fff; width: 100%;
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    button.primary { background: var(--primary); color: #fff; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 8px; }
+    @media (min-width: 720px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px; }
+    .kpi .l { font-size: 0.78rem; color: var(--muted); }
+    .kpi .v { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 7px 6px; text-align: right; }
+    th { background: #f1f5f9; color: var(--primary-dark); white-space: nowrap; }
+    .wk-hdr { background: var(--soft); color: var(--primary-dark); font-weight: 800; }
+    .alerts { list-style: none; margin: 6px 0 0; padding: 0; }
+    .alerts li { padding: 6px 10px; border-radius: 8px; background: #fef3c7; color: var(--warn); font-size: 0.84rem; margin-bottom: 5px; }
+    .status { font-size: 0.84rem; padding: 8px 10px; border-radius: 8px; margin-top: 8px; display: none; }
+    .status.ok { display: block; background: #dcfce7; color: var(--ok); }
+    .status.warn { display: block; background: #fef3c7; color: var(--warn); }
+    .status.err { display: block; background: #fee2e2; color: var(--err); }
+    .hidden { display: none; }
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .msg { padding: 9px 12px; border-radius: 12px; max-width: 90%; font-size: 0.88rem; line-height: 1.55; white-space: pre-wrap; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-start; }
+    .msg.ai { background: #fff; border: 1px solid var(--border); color: var(--text); align-self: flex-end; }
+    @media print {
+      header, .tabs, .row-actions, #tab-settings, #tab-users, #tab-ai, .no-print { display: none !important; }
+      .tab-panel { display: block !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>سجل دورة التسمين — القاهرة الجديدة</h1>
+    <div class="badges">
+      <span id="syncText" class="badge">متصل</span>
+      <span id="roleBadge" class="badge">viewer</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="cycle">الدورة والتسجيل اليومي</button>
+      <button class="tab-btn" data-tab="weekly">المتابعة الأسبوعية (كوب 500)</button>
+      <button class="tab-btn" data-tab="report">تقرير المدير والمقارنات</button>
+      <button class="tab-btn" data-tab="vacc">برنامج التحصينات</button>
+      <button class="tab-btn" data-tab="ai">مساعد الذكاء الاصطناعي</button>
+      <button class="tab-btn" data-tab="users">المستخدمون</button>
+      <button class="tab-btn" data-tab="settings">الربط والدخول</button>
+    </div>
+
+    <!-- 1. الدورة والتسجيل اليومي -->
+    <section id="tab-cycle" class="tab-panel">
+      <div class="card">
+        <h2>بيانات الدورة (4 عنابر)</h2>
+        <div class="grid">
+          <label>الدورة المسجلة <select id="cycleSelect"></select></label>
+          <label>اسم الدورة / الكود <input id="cycleName" placeholder="مثال: CLEO-2026-01" /></label>
+          <label>تاريخ استلام الكتاكيت <input id="cycleDate" type="date" /></label>
+          <label>إجمالي الكتاكيت <input id="cycleChicks" type="number" value="21000" /></label>
+        </div>
+        <div class="grid" style="margin-top:8px;">
+          <label>عنبر 1 <input id="hChicks0" type="number" placeholder="عدد" /></label>
+          <label>عنبر 2 <input id="hChicks1" type="number" placeholder="عدد" /></label>
+          <label>عنبر 3 <input id="hChicks2" type="number" placeholder="عدد" /></label>
+          <label>عنبر 4 <input id="hChicks3" type="number" placeholder="عدد" /></label>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="newCycleBtn" class="secondary admin-only">دورة جديدة</button>
+          <button type="button" id="saveCycleBtn" class="primary admin-only">حفظ الدورة (سحابي + محلي)</button>
+        </div>
+        <div id="cycleStatus" class="status"></div>
+
+        <h2 style="margin-top:14px;">التنبيهات</h2>
+        <ul id="alertsList" class="alerts"><li>مفيش تنبيهات حسب البيانات المسجلة.</li></ul>
+      </div>
+
+      <div class="card">
+        <h2>تسجيل يوم (4 عنابر)</h2>
+        <div class="grid" style="margin-bottom:8px;">
+          <label>التاريخ <input id="dayDate" type="date" /></label>
+          <label>العمر (يوم) <input id="dayAge" type="number" min="1" value="1" /></label>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>البند</th><th>عنبر 1</th><th>عنبر 2</th><th>عنبر 3</th><th>عنبر 4</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>النافق</td><td><input id="m0" type="number" min="0" /></td><td><input id="m1" type="number" min="0" /></td><td><input id="m2" type="number" min="0" /></td><td><input id="m3" type="number" min="0" /></td></tr>
+              <tr><td>علف (كجم)</td><td><input id="f0" type="number" step="0.1" min="0" /></td><td><input id="f1" type="number" step="0.1" min="0" /></td><td><input id="f2" type="number" step="0.1" min="0" /></td><td><input id="f3" type="number" step="0.1" min="0" /></td></tr>
+              <tr><td>مياه (لتر)</td><td><input id="w0" type="number" step="0.1" min="0" /></td><td><input id="w1" type="number" step="0.1" min="0" /></td><td><input id="w2" type="number" step="0.1" min="0" /></td><td><input id="w3" type="number" step="0.1" min="0" /></td></tr>
+              <tr><td>وزن (جم)</td><td><input id="g0" type="number" step="1" min="0" /></td><td><input id="g1" type="number" step="1" min="0" /></td><td><input id="g2" type="number" step="1" min="0" /></td><td><input id="g3" type="number" step="1" min="0" /></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="saveDayBtn" class="primary admin-only">حفظ اليوم</button>
+          <button type="button" id="syncBtn" class="secondary">مزامنة الأوفلاين (<span id="qCount">0</span>)</button>
+          <button type="button" id="refreshBtn" class="secondary">تحديث من Supabase</button>
+        </div>
+        <div id="dayStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>ملخص الدورة</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="l">الطيور الحية</div><div class="v" id="sumAlive">-</div></div>
+          <div class="kpi"><div class="l">نسبة النافق</div><div class="v" id="sumMortPct">-</div></div>
+          <div class="kpi"><div class="l">إجمالي العلف (كجم)</div><div class="v" id="sumFeed">0</div></div>
+          <div class="kpi"><div class="l">معامل التحويل التقريبي</div><div class="v" id="sumFcr">-</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>التكاليف والبيع (بالجنيه)</h2>
+        <div class="grid">
+          <label>سعر الكتكوت <input id="priceChick" type="number" step="0.1" /></label>
+          <label>سعر طن العلف <input id="priceFeedTon" type="number" step="1" /></label>
+          <label>مصاريف أخرى <input id="otherCost" type="number" step="1" /></label>
+          <label>الوزن المباع (كجم) <input id="soldKg" type="number" step="0.1" /></label>
+          <label>سعر كيلو اللحم <input id="priceMeat" type="number" step="0.1" /></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. المتابعة الأسبوعية كوب 500 -->
+    <section id="tab-weekly" class="tab-panel hidden">
+      <div class="card">
+        <h2>المتابعة الأسبوعية: كوب 500</h2>
+        <p class="sub">المستهدف من دليل Cobb 500 (مختلط الجنس). اكتب لكل عنبر الوزن والعلف التراكمي بالجرام للطائر؛ FCR يتحسب لوحده.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>عنبر</th><th>وزن (جم)</th><th>فرق %</th><th>علف (جم)</th><th>FCR</th></tr>
+            </thead>
+            <tbody id="weeklyBody"></tbody>
+          </table>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="saveWeeklyBtn" class="primary">حفظ أوزان الأسبوع</button>
+        </div>
+        <div id="weeklyStatus" class="status"></div>
+      </div>
+    </section>
+
+    <!-- 3. تقرير المدير والمقارنات -->
+    <section id="tab-report" class="tab-panel hidden">
+      <div class="card">
+        <div class="row-actions" style="margin-top:0;margin-bottom:10px;">
+          <button type="button" id="printBtn" class="primary">تحميل تقرير للمدير (PDF)</button>
+          <button type="button" id="copyExcelBtn" class="secondary">نسخ البيانات للإكسل</button>
+        </div>
+        <h2>تقرير الدورة</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="l">عدد الكتاكيت</div><div class="v" id="repChicks">-</div></div>
+          <div class="kpi"><div class="l">نسبة النافق</div><div class="v" id="repMort">-</div></div>
+          <div class="kpi"><div class="l">العلف (كجم)</div><div class="v" id="repFeed">0</div></div>
+          <div class="kpi"><div class="l">معامل التحويل</div><div class="v" id="repFcr">-</div></div>
+          <div class="kpi"><div class="l">إجمالي التكلفة</div><div class="v" id="repCost">-</div></div>
+          <div class="kpi"><div class="l">تكلفة كيلو اللحم</div><div class="v" id="repCostKg">-</div></div>
+          <div class="kpi"><div class="l">إيراد البيع</div><div class="v" id="repRev">-</div></div>
+          <div class="kpi"><div class="l">الربح أو الخسارة</div><div class="v" id="repProfit">-</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>مقارنة العنابر</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>البند</th><th>عنبر 1</th><th>عنبر 2</th><th>عنبر 3</th><th>عنبر 4</th></tr></thead>
+            <tbody id="compHousesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>مقارنة الدورات</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الدورة</th><th>الكتاكيت</th><th>نافق %</th><th>العلف (كجم)</th><th>التاريخ</th></tr></thead>
+            <tbody id="compCyclesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>الأيام المسجلة</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>العمر</th><th>التاريخ</th><th>النافق</th><th>علف</th><th>مياه</th><th>وزن</th></tr></thead>
+            <tbody id="daysBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. برنامج التحصينات -->
+    <section id="tab-vacc" class="tab-panel hidden">
+      <div class="card">
+        <h2>برنامج التحصينات</h2>
+        <p class="sub">اكتب البرنامج المعتمد من الطبيب البيطري وفترة السحب.</p>
+        <div class="grid">
+          <label>التحصين أو الدواء <input id="vacName" placeholder="مثال: IB / ND" /></label>
+          <label>عند عمر (يوم) <input id="vacAge" type="number" min="0" /></label>
+          <label>فترة السحب (يوم) <input id="vacWithdraw" type="number" min="0" value="0" /></label>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="addVacBtn" class="primary">إضافة للبرنامج</button>
+        </div>
+        <div style="overflow-x:auto;margin-top:10px;">
+          <table>
+            <thead><tr><th>العمر</th><th>الاسم</th><th>السحب ينتهي عند عمر</th><th>التنفيذ</th></tr></thead>
+            <tbody id="vacBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. مساعد الذكاء الاصطناعي -->
+    <section id="tab-ai" class="tab-panel hidden">
+      <div class="card">
+        <h2>مساعد الذكاء الاصطناعي (أسئلة الدواجن الشاملة)</h2>
+        <p class="sub">يقرأ أرقام الدورة الحالية تلقائياً. يجاوب على أي سؤال في الدواجن عبر Gemini/OpenAI عند إضافة مفتاح، أو عبر المحرك الميداني المحلي أوفلاين.</p>
+        <div class="row-actions" style="margin-top:0;margin-bottom:8px;">
+          <button type="button" class="secondary ai-quick" data-q="كيف أضبط التهوية الدنيا والانتقالية حسب الكتلة الحية والضغط السالب؟">التهوية والضغط</button>
+          <button type="button" class="secondary ai-quick" data-q="ما أسباب ارتفاع النفوق المفاجئ وكيف أرتب خطوات التشريح والتدخل؟">ارتفاع النفوق</button>
+          <button type="button" class="secondary ai-quick" data-q="كيف أرفع الوزن وأحسّن FCR في الأسبوع الثالث والرابع لـ Cobb 500؟">تحسين FCR</button>
+          <button type="button" class="secondary ai-quick" data-q="ما ضوابط التحصين والمضادات عند وجود أعراض تنفسية أو أعمار متأخرة؟">التحصين والأدوية</button>
+        </div>
+        <div id="chatBox" class="chat-box">
+          <div class="msg ai">أهلاً يا بشمهندس. اسألني عن أي موضوع في الدواجن (تسمين، أمهات، تهوية، تشريح، تحصينات، FCR/EPEF، أو مياه وأمعاء).</div>
+        </div>
+        <div class="row-actions">
+          <input id="chatInput" placeholder="اكتب سؤالك هنا..." style="flex:1;min-width:200px;" />
+          <button type="button" id="sendChatBtn" class="primary">إرسال</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. المستخدمون -->
+    <section id="tab-users" class="tab-panel hidden">
+      <div class="card">
+        <h2>إدارة صلاحيات الفريق</h2>
+        <form id="userForm" class="grid">
+          <label>البريد <input id="usrEmail" type="email" required /></label>
+          <label>الاسم <input id="usrName" required /></label>
+          <label>الدور <select id="usrRole"><option value="viewer">viewer</option><option value="admin">admin</option></select></label>
+          <div class="row-actions" style="align-items:end;margin:0;"><button type="submit" class="primary admin-only">حفظ</button></div>
+        </form>
+        <div id="userStatus" class="status"></div>
+        <table style="margin-top:10px;"><thead><tr><th>البريد</th><th>الاسم</th><th>الدور</th></tr></thead><tbody id="usersBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 7. الربط والدخول -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="card">
+        <h2>إعدادات Supabase وتسجيل الدخول</h2>
+        <div class="grid">
+          <label>Project URL <input id="sbUrl" placeholder="https://xxxx.supabase.co" /></label>
+          <label>Publishable / anon key <input id="sbKey" /></label>
+          <label>بريدك في staff_users <input id="loginEmail" type="email" value="islamabdelsttar45@gmail.com" /></label>
+          <label>مزود الذكاء الاصطناعي
+            <select id="aiProvider">
+              <option value="gemini">Gemini API</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </label>
+          <label>AI API Key (اختياري - محلي فقط) <input id="aiKey" type="password" placeholder="اتركه فارغاً للتحليل المحلي" /></label>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="saveCfgBtn" class="primary">حفظ وتحقق من الصلاحية</button>
+        </div>
+        <div id="cfgStatus" class="status"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const COBB = [
+      { age: 7,  w: 202,  f: 180  },
+      { age: 14, w: 570,  f: 588  },
+      { age: 21, w: 1116, f: 1320 },
+      { age: 28, w: 1783, f: 2359 }
+    ];
+    const POULTRY_KB = [
+      {
+        keys: ['تهوية', 'ضغط', 'شفاط', 'انلت', 'هواء', 'رطوبة', 'أمونيا', 'وين فيو', 'hp'],
+        ans: 'في العنابر المغلقة، ابنِ التهوية الدنيا على الكتلة الحية واختبارات التسريب والضغط السالب لا على حجم العنبر وحده. راقب فرشة الأطراف، تجمع الطيور، ورائحة الأمونيا، واضبط التايمر والـ Inlet تدريجياً قبل الانتقال للانتقالية أو النفق.'
+      },
+      {
+        keys: ['تحضين', 'هيتر', 'حرارة', 'مدخنة', 'كتكوت', 'استقبال', 'أول أسبوع'],
+        ans: 'في التحضين، الأهم هو حرارة الفرشة وتجانس انتشار الكتاكيت حول المشاريب والعلافات وليس قراءة حساس واحد فقط. راجع كفاءة الهياتر ومداخن العادم، وتابع أوزان اليوم السابع مقارنة بـ Cobb 500.'
+      },
+      {
+        keys: ['نافق', 'تشريح', 'كوكسيديا', 'كلوستريديا', 'أمعاء', 'إسهال', 'سموم'],
+        ans: 'ابدأ بتحديد العنبر واليوم والتوزيع العمري، ثم افحص الأمعاء والفرشة والرطوبة. في الاضطرابات المعوية ادمج الإدارة (تجفيف الفرشة، جودة المياه، الروافد الحيوية/الأحماض العضوية) مع التشخيص المعملي، وادعم الكبد والكلى عند الحاجة.'
+      },
+      {
+        keys: ['نيوكاسل', 'ib', 'تحصين', 'مضاد', 'أموكسيسيلين', 'تنفسي', 'سحب'],
+        ans: 'تجنب إعطاء لقاح نيوكاسل حي أثناء وجود أعراض تنفسية نشطة حتى لا تتفاقم الموجة، واحذر من الاستخدام العشوائي للمضادات (مثل الأموكسيسيلين حول أيام 18–20) دون تشريح واضح، والتزم بفترات السحب قبل البيع.'
+      },
+      {
+        keys: ['fcr', 'تحويل', 'epef', 'علف', 'أمهات', 'كوب', 'cobb'],
+        ans: 'احسب FCR الفعلي على الوزن الحي المباع الفعلي وليس العدد الأولي، وقارن أوزان العنابر الأربعة أسبوعياً بمرجع Cobb 500. في الأمهات اربط تناسق الأوزان بالعلف والاضاءة قبل تقييم الإنتاج.'
+      }
+    ];
+
+    const CFG_KEY = 'cairo_farm_v3_cfg';
+    const DATA_KEY = 'cairo_farm_v3_data';
+    const QUEUE_KEY = 'cairo_farm_v3_queue';
+
+    let cfg = { url: '', key: '', email: 'islamabdelsttar45@gmail.com', role: 'viewer', aiProvider: 'gemini', aiKey: '' };
+    let db = { cycles: [], logs: [], users: [], weekly: {}, vacc: [], costs: {} };
+    let queue = [];
+    let currentCode = '';
+
+    const el = id => document.getElementById(id);
+    const num = id => Number(el(id)?.value || 0);
+    const showMsg = (id, text, type='ok') => { const d = el(id); d.textContent = text; d.className = 'status ' + type; };
+
+    function loadAll() {
+      cfg = { ...cfg, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') };
+      db = { ...db, ...JSON.parse(localStorage.getItem(DATA_KEY) || '{}') };
+      queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      el('sbUrl').value = cfg.url || '';
+      el('sbKey').value = cfg.key || '';
+      el('loginEmail').value = cfg.email || 'islamabdelsttar45@gmail.com';
+      el('aiProvider').value = cfg.aiProvider || 'gemini';
+      el('aiKey').value = cfg.aiKey || '';
+      el('dayDate').valueAsDate = new Date();
+      if (!el('cycleDate').value) el('cycleDate').valueAsDate = new Date();
+      updateBadges();
+    }
+
+    function saveLocal() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(db));
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+      updateBadges();
+    }
+
+    function updateBadges() {
+      el('qCount').textContent = queue.length;
+      el('syncText').textContent = navigator.onLine ? (queue.length ? `مزامنة (${queue.length})` : 'متصل') : 'أوفلاين';
+      el('roleBadge').textContent = cfg.role || 'viewer';
+      document.querySelectorAll('.admin-only').forEach(b => b.disabled = cfg.role !== 'admin');
+    }
+
+    async function sbFetch(path, options={}) {
+      if (!cfg.url || !cfg.key) throw new Error('لم يتم ضبط Supabase');
+      const base = cfg.url.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+      const res = await fetch(`${base}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          apikey: cfg.key, Authorization: `Bearer ${cfg.key}`,
+          'Content-Type': 'application/json', Prefer: 'return=representation',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+      return res.status === 204 ? null : res.json();
+    }
+
+    async function checkRole() {
+      const target = (cfg.email || '').trim().toLowerCase();
+      try {
+        const rows = await sbFetch('staff_users?select=email,role');
+        const found = (rows || []).find(u => (u.email || '').trim().toLowerCase() === target);
+        cfg.role = found?.role === 'admin' ? 'admin' : 'viewer';
+        showMsg('cfgStatus', `تم التحقق. صلاحيتك: ${cfg.role}`, 'ok');
+      } catch (e) {
+        cfg.role = 'viewer';
+        showMsg('cfgStatus', `تعذر التحقق المباشر (${e.message})`, 'warn');
+      }
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      updateBadges();
+    }
+
+    async function refreshCloud() {
+      try {
+        const [cycles, logs, users] = await Promise.all([
+          sbFetch('cycles?order=start_date.desc'),
+          sbFetch('daily_logs?order=id.desc&limit=300'),
+          sbFetch('staff_users?order=email.asc')
+        ]);
+        db.cycles = cycles || [];
+        db.logs = logs || [];
+        db.users = users || [];
+        if (!currentCode && db.cycles[0]) currentCode = db.cycles[0].cycle_code;
+        saveLocal(); renderAll();
+        showMsg('dayStatus', 'تم التحديث من Supabase.', 'ok');
+      } catch { renderAll(); }
+    }
+
+    async function syncQueue() {
+      if (!navigator.onLine || !queue.length) return;
+      const left = [];
+      for (const item of queue) {
+        try { await sbFetch(item.table, { method: 'POST', body: JSON.stringify(item.payload) }); }
+        catch { left.push(item); }
+      }
+      queue = left; saveLocal(); await refreshCloud();
+    }
+
+    function getCycleMeta(code) {
+      const c = db.cycles.find(x => x.cycle_code === code) || {};
+      const chicksPerHouse = c.chicks_per_house || [0,0,0,0];
+      return { code, name: c.farm_name || code, date: c.start_date || '', chicks: Number(c.initial_birds || 0), h: chicksPerHouse };
+    }
+
+    function renderAll() {
+      const sel = el('cycleSelect');
+      sel.innerHTML = db.cycles.map(c => `<option value="${c.cycle_code}">${c.cycle_code} - ${c.farm_name || ''}</option>`).join('');
+      if (currentCode) sel.value = currentCode;
+      else if (db.cycles[0]) { currentCode = db.cycles[0].cycle_code; sel.value = currentCode; }
+
+      const meta = getCycleMeta(currentCode);
+      el('cycleName').value = meta.code || '';
+      el('cycleDate').value = meta.date || '';
+      el('cycleChicks').value = meta.chicks || '';
+      [0,1,2,3].forEach(i => el('hChicks' + i).value = meta.h[i] || '');
+
+      const cycleLogs = [...queue.filter(q=>q.table==='daily_logs').map(q=>q.payload), ...db.logs].filter(l => l.cycle_code === currentCode);
+      const totalMort = cycleLogs.reduce((s,l) => s + Number(l.mort_day||0), 0);
+      const totalFeed = cycleLogs.reduce((s,l) => s + Number(l.feed_out_kg||0), 0);
+      const alive = Math.max(0, meta.chicks - totalMort);
+      const mortPct = meta.chicks > 0 ? (totalMort / meta.chicks) * 100 : 0;
+      const lastWeight = [...cycleLogs].reverse().find(l => Number(l.avg_weight_g) > 0)?.avg_weight_g || 0;
+      const estSoldKg = num('soldKg') || (alive * lastWeight / 1000);
+      const fcr = estSoldKg > 0 ? totalFeed / estSoldKg : null;
+
+      el('sumAlive').textContent = meta.chicks ? alive.toLocaleString() : '-';
+      el('sumMortPct').textContent = meta.chicks ? mortPct.toFixed(2) + '%' : '-';
+      el('sumFeed').textContent = totalFeed.toFixed(1);
+      el('sumFcr').textContent = fcr ? fcr.toFixed(2) : '-';
+
+      const alerts = [];
+      if (mortPct > 5) alerts.push(`نسبة النفوق مرتفعة (${mortPct.toFixed(2)}%).`);
+      if (fcr && fcr > 1.75) alerts.push(`معامل التحويل مرتفع (${fcr.toFixed(2)}).`);
+      el('alertsList').innerHTML = alerts.length ? alerts.map(a => `<li>${a}</li>`).join('') : '<li>مفيش تنبيهات حسب البيانات المسجلة.</li>';
+
+      const cost = (meta.chicks * num('priceChick')) + ((totalFeed / 1000) * num('priceFeedTon')) + num('otherCost');
+      const rev = num('soldKg') * num('priceMeat');
+      const profit = rev - cost;
+      el('repChicks').textContent = meta.chicks || '-';
+      el('repMort').textContent = meta.chicks ? mortPct.toFixed(2) + '%' : '-';
+      el('repFeed').textContent = totalFeed.toFixed(1);
+      el('repFcr').textContent = fcr ? fcr.toFixed(2) : '-';
+      el('repCost').textContent = cost ? cost.toFixed(0) : '-';
+      el('repCostKg').textContent = (cost && num('soldKg')) ? (cost/num('soldKg')).toFixed(2) : '-';
+      el('repRev').textContent = rev ? rev.toFixed(0) : '-';
+      el('repProfit').textContent = rev ? profit.toFixed(0) : '-';
+
+      const hStats = [0,1,2,3].map(i => {
+        const hLogs = cycleLogs.filter(l => l.house === `عنبر ${i+1}`);
+        const mort = hLogs.reduce((s,l)=>s+Number(l.mort_day||0),0);
+        const feed = hLogs.reduce((s,l)=>s+Number(l.feed_out_kg||0),0);
+        const water = hLogs.reduce((s,l)=>s+Number(l.water_out_l||0),0);
+        const lastW = [...hLogs].reverse().find(l=>Number(l.avg_weight_g)>0)?.avg_weight_g || '-';
+        return { chicks: meta.h[i] || '-', mort, feed, water, lastW };
+      });
+      const rowHtml = (label, fn) => `<tr><td><strong>${label}</strong></td>${hStats.map(s=>`<td>${fn(s)}</td>`).join('')}</tr>`;
+      el('compHousesBody').innerHTML =
+        rowHtml('الكتاكيت', s=>s.chicks) +
+        rowHtml('النافق', s=>s.mort) +
+        rowHtml('نافق %', s=>s.chicks ? ((s.mort/s.chicks)*100).toFixed(2)+'%' : '-') +
+        rowHtml('العلف (كجم)', s=>s.feed.toFixed(1)) +
+        rowHtml('المياه (لتر)', s=>s.water.toFixed(1)) +
+        rowHtml('آخر وزن (جم)', s=>s.lastW);
+
+      el('compCyclesBody').innerHTML = db.cycles.map(c => {
+        const ls = db.logs.filter(l=>l.cycle_code===c.cycle_code);
+        const m = ls.reduce((s,l)=>s+Number(l.mort_day||0),0);
+        const f = ls.reduce((s,l)=>s+Number(l.feed_out_kg||0),0);
+        const mp = c.initial_birds ? ((m/c.initial_birds)*100).toFixed(2)+'%' : '-';
+        return `<tr><td>${c.cycle_code}</td><td>${c.initial_birds||''}</td><td>${mp}</td><td>${f.toFixed(1)}</td><td>${c.start_date||''}</td></tr>`;
+      }).join('');
+
+      el('daysBody').innerHTML = cycleLogs.length ? cycleLogs.map(l =>
+        `<tr><td>${l.day_age}</td><td>${l.log_date||''}</td><td>${l.mort_day||0}</td><td>${l.feed_out_kg||0}</td><td>${l.water_out_l||0}</td><td>${l.avg_weight_g||'-'}</td></tr>`
+      ).join('') : '<tr><td colspan="6">لسه مفيش أيام متسجلة.</td></tr>';
+
+      el('usersBody').innerHTML = db.users.map(u => `<tr><td>${u.email}</td><td>${u.name||''}</td><td>${u.role}</td></tr>`).join('');
+      renderWeekly();
+      renderVacc();
+    }
+
+    function renderWeekly() {
+      const wData = db.weekly[currentCode] || {};
+      let html = '';
+      COBB.forEach(std => {
+        html += `<tr class="wk-hdr"><td colspan="5">عمر ${std.age} يوم — كوب: وزن ${std.w}، علف ${std.f}، FCR ${(std.f/std.w).toFixed(3)}</td></tr>`;
+        const vals = [0,1,2,3].map(h => {
+          const rec = wData[`${std.age}_${h}`] || { w: '', f: '' };
+          const wv = parseFloat(rec.w), fv = parseFloat(rec.f);
+          const diff = !isNaN(wv) ? (((wv - std.w)/std.w)*100).toFixed(1) + '%' : '-';
+          const fcr = (!isNaN(wv) && !isNaN(fv) && wv > 0) ? (fv/wv).toFixed(3) : '-';
+          html += `<tr>
+            <td>${h+1}</td>
+            <td><input data-wk="${std.age}" data-h="${h}" data-k="w" type="number" value="${rec.w||''}" style="width:76px" /></td>
+            <td>${diff}</td>
+            <td><input data-wk="${std.age}" data-h="${h}" data-k="f" type="number" value="${rec.f||''}" style="width:76px" /></td>
+            <td>${fcr}</td>
+          </tr>`;
+          return { wv, fv };
+        });
+        const ws = vals.map(v=>v.wv).filter(v=>!isNaN(v));
+        const fs = vals.map(v=>v.fv).filter(v=>!isNaN(v));
+        const avgW = ws.length ? (ws.reduce((a,b)=>a+b,0)/ws.length).toFixed(0) : '-';
+        const avgF = fs.length ? (fs.reduce((a,b)=>a+b,0)/fs.length).toFixed(0) : '-';
+        html += `<tr><td><strong>المتوسط</strong></td><td>${avgW}</td><td>-</td><td>${avgF}</td><td>-</td></tr>`;
+      });
+      el('weeklyBody').innerHTML = html;
+    }
+
+    function renderVacc() {
+      const list = db.vacc || [];
+      el('vacBody').innerHTML = list.map((v, idx) => `
+        <tr>
+          <td>${v.age}</td><td>${v.name}</td><td>${Number(v.age)+Number(v.withdraw||0)}</td>
+          <td><input type="checkbox" ${v.done?'checked':''} onchange="toggleVac(${idx})" /></td>
+        </tr>`).join('');
+    }
+    window.toggleVac = idx => { db.vacc[idx].done = !db.vacc[idx].done; saveLocal(); renderVacc(); };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+      btn.classList.add('active');
+      el('tab-' + btn.dataset.tab).classList.remove('hidden');
+    }));
+
+    el('cycleSelect').addEventListener('change', e => { currentCode = e.target.value; renderAll(); });
+    el('newCycleBtn').addEventListener('click', () => {
+      currentCode = ''; el('cycleName').value = ''; el('cycleChicks').value = '';
+      [0,1,2,3].forEach(i=>el('hChicks'+i).value='');
+    });
+
+    el('saveCycleBtn').addEventListener('click', async () => {
+      if (cfg.role !== 'admin') return showMsg('cycleStatus', 'صلاحية admin مطلوبة.', 'err');
+      const code = el('cycleName').value.trim();
+      if (!code) return;
+      const h = [0,1,2,3].map(i=>Number(el('hChicks'+i).value||0));
+      const payload = { cycle_code: code, farm_name: 'مزرعة القاهرة الجديدة', breed: 'Cobb 500', start_date: el('cycleDate').value || null, initial_birds: Number(el('cycleChicks').value || h.reduce((a,b)=>a+b,0)) };
+      currentCode = code;
+      const idx = db.cycles.findIndex(c=>c.cycle_code===code);
+      const localObj = { ...payload, chicks_per_house: h };
+      if (idx >= 0) db.cycles[idx] = localObj; else db.cycles.unshift(localObj);
+      saveLocal(); renderAll();
+      try { await sbFetch('cycles', { method: 'POST', body: JSON.stringify(payload) }); showMsg('cycleStatus', 'تم حفظ الدورة سحابياً.', 'ok'); }
+      catch { queue.push({ table: 'cycles', payload }); saveLocal(); showMsg('cycleStatus', 'تم الحفظ أوفلاين.', 'warn'); }
+    });
+
+    el('saveDayBtn').addEventListener('click', async () => {
+      if (cfg.role !== 'admin') return showMsg('dayStatus', 'صلاحية admin مطلوبة.', 'err');
+      if (!currentCode) return showMsg('dayStatus', 'اختر أو احفظ دورة أولاً.', 'err');
+      const age = Number(el('dayAge').value || 1);
+      const date = el('dayDate').value;
+      const payloads = [0,1,2,3].map(i => ({
+        cycle_code: currentCode, house: `عنبر ${i+1}`, day_age: age, log_date: date,
+        mort_day: Number(el('m'+i).value||0), feed_out_kg: Number(el('f'+i).value||0),
+        water_out_l: Number(el('w'+i).value||0), avg_weight_g: el('g'+i).value ? Number(el('g'+i).value) : null
+      })).filter(p => p.mort_day || p.feed_out_kg || p.water_out_l || p.avg_weight_g);
+      if (!payloads.length) return showMsg('dayStatus', 'أدخل قيمة واحدة على الأقل.', 'warn');
+      db.logs.unshift(...payloads); saveLocal(); renderAll();
+      try {
+        for (const p of payloads) await sbFetch('daily_logs', { method: 'POST', body: JSON.stringify(p) });
+        showMsg('dayStatus', 'تم حفظ اليوم سحابياً.', 'ok');
+      } catch {
+        payloads.forEach(p => queue.push({ table: 'daily_logs', payload: p }));
+        saveLocal(); showMsg('dayStatus', 'تم الحفظ في طابور الأوفلاين.', 'warn');
+      }
+    });
+
+    el('saveWeeklyBtn').addEventListener('click', () => {
+      if (!currentCode) return;
+      const map = db.weekly[currentCode] || {};
+      document.querySelectorAll('#weeklyBody input').forEach(inp => {
+        const key = `${inp.dataset.wk}_${inp.dataset.h}`;
+        map[key] = map[key] || { w: '', f: '' };
+        map[key][inp.dataset.k] = inp.value;
+      });
+      db.weekly[currentCode] = map; saveLocal(); renderWeekly();
+      showMsg('weeklyStatus', 'تم حفظ أوزان الأسبوع.', 'ok');
+    });
+
+    el('addVacBtn').addEventListener('click', () => {
+      const name = el('vacName').value.trim();
+      if (!name) return;
+      db.vacc.push({ name, age: Number(el('vacAge').value||0), withdraw: Number(el('vacWithdraw').value||0), done: false });
+      el('vacName').value = ''; saveLocal(); renderVacc();
+    });
+
+    el('printBtn').addEventListener('click', () => window.print());
+    el('copyExcelBtn').addEventListener('click', async () => {
+      const rows = [...document.querySelectorAll('#daysBody tr')].map(tr => [...tr.children].map(td=>td.innerText).join('\t')).join('\n');
+      await navigator.clipboard?.writeText(rows);
+      alert('تم نسخ بيانات الأيام للإكسل.');
+    });
+
+    el('userForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (cfg.role !== 'admin') return showMsg('userStatus', 'صلاحية admin مطلوبة.', 'err');
+      const payload = { email: el('usrEmail').value.trim().toLowerCase(), name: el('usrName').value.trim(), role: el('usrRole').value };
+      try { await sbFetch('staff_users', { method: 'POST', body: JSON.stringify(payload) }); e.target.reset(); await refreshCloud(); showMsg('userStatus', 'تم الحفظ.', 'ok'); }
+      catch (err) { showMsg('userStatus', err.message, 'err'); }
+    });
+
+    el('saveCfgBtn').addEventListener('click', async () => {
+      cfg.url = el('sbUrl').value.trim().replace(/\/rest\/v1\/?$/i, '');
+      cfg.key = el('sbKey').value.trim();
+      cfg.email = el('loginEmail').value.trim().toLowerCase();
+      cfg.aiProvider = el('aiProvider').value;
+      cfg.aiKey = el('aiKey').value.trim();
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      await checkRole(); await refreshCloud();
+    });
+
+    el('syncBtn').addEventListener('click', syncQueue);
+    el('refreshBtn').addEventListener('click', refreshCloud);
+    ['priceChick','priceFeedTon','otherCost','soldKg','priceMeat'].forEach(id => el(id).addEventListener('input', renderAll));
+
+    function appendMsg(text, who) {
+      const d = document.createElement('div');
+      d.className = 'msg ' + who; d.textContent = text;
+      el('chatBox').appendChild(d); el('chatBox').scrollTop = el('chatBox').scrollHeight;
+    }
+
+    function localPoultryAnswer(question, ctx) {
+      const q = question.toLowerCase();
+      const hits = POULTRY_KB.filter(item => item.keys.some(k => q.includes(k))).map(i => i.ans);
+      const body = hits.length
+        ? hits.join('\n\n')
+        : 'يمكنني مساعدتك في التهوية، التحضين، التشريح والأمراض، التحصينات، الأمهات، أو حسابات FCR وEPEF. اكتب العمر، العنبر، والعرض الأساسي لأعطيك خطة فحص أدق.';
+      return `سياق الدورة: ${ctx}\n\n${body}\n\nتنبيه: القرار العلاجي النهائي يعتمد على التشريح الميداني أو نتائج المعمل.`;
+    }
+
+    async function askCloudAI(question, ctx) {
+      const provider = cfg.aiProvider || 'gemini';
+      const systemPrompt = 'أنت مهندس واستشاري دواجن شامل (تسمين Cobb 500، أمهات، عنابر مغلقة، تهوية، تشريح، تحصينات، سلامة غذاء). أجب بالعربية بدقة وعملية، واذكر الفروق والاحتياطات المهمة.';
+      const prompt = `${systemPrompt}\n\nبيانات الدورة الحالية: ${ctx}\nالسؤال: ${question}`;
+
+      if (provider === 'openai') {
+        const r = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${cfg.aiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: `بيانات الدورة: ${ctx}\nالسؤال: ${question}` }]
+          })
+        });
+        if (!r.ok) throw new Error(`OpenAI ${r.status}`);
+        const j = await r.json();
+        return j.choices?.[0]?.message?.content;
+      }
+
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.aiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!r.ok) throw new Error(`Gemini ${r.status}`);
+      const j = await r.json();
+      return j.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+    }
+
+    document.querySelectorAll('.ai-quick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el('chatInput').value = btn.dataset.q;
+        el('sendChatBtn').click();
+      });
+    });
+
+    el('sendChatBtn').addEventListener('click', async () => {
+      const q = el('chatInput').value.trim();
+      if (!q) return;
+      appendMsg(q, 'user');
+      el('chatInput').value = '';
+      const ctx = `الدورة=${currentCode || '-'}، الحي=${el('sumAlive').textContent}، النفوق=${el('sumMortPct').textContent}، العلف=${el('sumFeed').textContent}، FCR=${el('sumFcr').textContent}`;
+
+      if (cfg.aiKey) {
+        try {
+          const ans = await askCloudAI(q, ctx);
+          return appendMsg(ans || localPoultryAnswer(q, ctx), 'ai');
+        } catch (err) {
+          return appendMsg(`تعذر الاتصال السحابي (${err.message})، تم التحويل للرد الميداني المحلي:\n\n${localPoultryAnswer(q, ctx)}`, 'ai');
+        }
+      }
+      appendMsg(localPoultryAnswer(q, ctx), 'ai');
+    });
+
+    window.addEventListener('online', () => { updateBadges(); syncQueue(); });
+    window.addEventListener('offline', updateBadges);
+
+    if ('serviceWorker' in navigator) {
+      const sw = `const C='cairo-farm-v3';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./'))));});`;
+      navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(()=>{});
+    }
+
+    loadAll(); renderAll();
+    if (cfg.url && cfg.key) { checkRole().then(refreshCloud); }
+  </script>
+</body>
+</html>
